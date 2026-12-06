@@ -1,52 +1,62 @@
+
 pipeline {
-	agent any
-	
-	stages {
+    agent any
 
-	    stage('checkout')
-		steps {
-		    echo 'Source code checkout completed'
-		}
-	    }
+    tools {
+        jdk 'JDK-21'
+        maven 'Maven-3.10.2'
+    }
 
-	    stage('Verify Environment') {
-		steps {
-		   sh 'java -version
-		   sh 'git --version'
-		   sh 'mvn -version'
-		}
-	      }
+    stages {
 
-	      stage('Build') {
-		   steps {
-			sh 'mvn clean compile'
-                    }
-  		}
-		
-		stage('Test') {
-		      steps {
-			  sh 'mvn test'
-		   }
-                 }
-		 
-		 stage('Packege') {
-			steps {
-			    sh 'mvn package -DskipTests'
-                  	}
-                  }
-              }
+        stage('Checkout') {
+            steps {
+                echo 'Source code checkout completed'
+            }
+        }
 
-	      post {
-		success 'Ci pipleline completed successfully!'
-		}
+        stage('Verify Environment') {
+            steps {
+                sh 'java -version'
+                sh 'javac -version'
+                sh 'git --version'
+                sh 'mvn -version'
+            }
+        }
 
-		failure {
-		      echo 'CI Pipelin failed check logd.'
-		}
+        stage('Build') {
+            steps {
+                sh 'mvn clean compile'
+            }
+        }
 
-		always {
-                     echo 'Pipeline execution finished.'
-		}
-	      }
-	    }
-	
+        stage('Test') {
+            steps {
+                sh 'mvn test'
+            }
+        }
+
+        stage('Package') {
+            steps {
+                sh 'mvn package'
+            }
+        }
+
+        stage('Archive Artifact') {
+            steps {
+                archiveArtifacts artifacts: 'target/*.jar',
+                    fingerprint: true
+            }
+        }
+    }
+
+    post {
+        success {
+            echo 'Pipeline completed successfully!'
+        }
+        failure {
+            echo 'Pipeline failed!'
+        }
+    }
+}
+
